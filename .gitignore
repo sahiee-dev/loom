@@ -8,3 +8,4 @@ __pycache__/
 .DS_Store
 bench_run*.log
 loom_memory/
+pod_logs/
