@@ -35,7 +35,7 @@ from ..agents import CoderAgent, MemoryAgent, ReviewerAgent
 from ..llm import LoggingLLMClient, get_client
 from ..memory import LocalVectorStore
 from ..models import SubTask
-from ..orchestrator import MAX_ATTEMPTS, build_subtask_graph
+from ..orchestrator import build_subtask_graph
 from ..sandbox import run_in_sandbox
 from .ledger import ResultLedger
 from .tasks import TASKS, BenchTask

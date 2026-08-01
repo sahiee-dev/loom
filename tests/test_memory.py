@@ -1,6 +1,3 @@
-import tempfile
-from pathlib import Path
-
 from loom.memory import HashingEmbedder, LocalVectorStore
 from loom.models import MemoryRecord
 

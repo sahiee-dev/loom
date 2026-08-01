@@ -81,9 +81,3 @@ class MemoryRecord(BaseModel):
     embedding: Optional[list[float]] = None
     created_at: float = Field(default_factory=time.time)
     metadata: dict[str, Any] = Field(default_factory=dict)
-
-
-class AgentMessage(BaseModel):
-    role: str  # planner | coder | reviewer | memory
-    content: str
-    subtask_id: Optional[str] = None

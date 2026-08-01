@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from loom.agents import CoderAgent, MemoryAgent, PlannerAgent, ReviewerAgent
 from loom.memory import HashingEmbedder, LocalVectorStore
-from loom.models import Plan, SubTask, TaskStatus
+from loom.models import Plan, SubTask
 from loom.orchestrator import Loom, build_subtask_graph
 
 from .fakes import FakeLLMClient
