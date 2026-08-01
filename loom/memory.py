@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import re
 from pathlib import Path
@@ -200,6 +201,13 @@ def get_memory_store():
     if url:
         try:
             return QdrantVectorStore(url=url)
-        except Exception:
-            pass
+        except Exception as e:
+            # QDRANT_URL being set means the caller expects persistent,
+            # shared memory (e.g. the docker-compose stack) -- silently
+            # downgrading to an ephemeral local store on connection failure
+            # would hide exactly the kind of misconfiguration someone needs
+            # to notice.
+            logging.getLogger(__name__).warning(
+                "QDRANT_URL=%s set but unreachable (%s); falling back to ephemeral local memory store", url, e
+            )
     return LocalVectorStore()

@@ -1,4 +1,4 @@
-from loom.memory import HashingEmbedder, LocalVectorStore
+from loom.memory import HashingEmbedder, LocalVectorStore, get_memory_store
 from loom.models import MemoryRecord
 
 
@@ -41,3 +41,20 @@ def test_persistence_reloads_records(tmp_path):
     reloaded = LocalVectorStore(path=path, embedder=HashingEmbedder())
     assert len(reloaded._records) == 1
     assert reloaded._records[0].text == "hello world"
+
+
+def test_get_memory_store_without_qdrant_url_returns_local(monkeypatch):
+    monkeypatch.delenv("QDRANT_URL", raising=False)
+    assert isinstance(get_memory_store(), LocalVectorStore)
+
+
+def test_get_memory_store_falls_back_and_warns_when_qdrant_unreachable(monkeypatch, caplog, tmp_path):
+    """Setting QDRANT_URL implies the caller wants persistent shared memory
+    (e.g. the docker-compose stack) -- a silent downgrade to the ephemeral
+    local store on connection failure would hide a real misconfiguration."""
+    monkeypatch.setenv("QDRANT_URL", "http://localhost:1")
+    monkeypatch.chdir(tmp_path)
+    with caplog.at_level("WARNING"):
+        store = get_memory_store()
+    assert isinstance(store, LocalVectorStore)
+    assert any("QDRANT_URL" in rec.message and "falling back" in rec.message for rec in caplog.records)
