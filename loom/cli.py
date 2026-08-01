@@ -26,8 +26,11 @@ def run(goal: str):
 
 
 @app.command()
-def serve(host: str = "0.0.0.0", port: int = 8420):
-    """Start the FastAPI service."""
+def serve(host: str = "127.0.0.1", port: int = 8420):
+    """Start the FastAPI service. Defaults to localhost-only since /goals
+    has no auth and triggers real code generation/execution -- pass
+    --host 0.0.0.0 to intentionally expose it (e.g. inside a container,
+    where the Docker CMD already does this explicitly)."""
     import uvicorn
 
     uvicorn.run("loom.api:app", host=host, port=port)

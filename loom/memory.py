@@ -56,7 +56,9 @@ class HashingEmbedder(Embedder):
         if not tokens:
             return vec.tolist()
         for tok in tokens:
-            h = hashlib.md5(tok.encode()).hexdigest()
+            # MD5 here is a bucket-assignment hash, not a security primitive --
+            # usedforsecurity=False documents that and avoids FIPS-mode failures.
+            h = hashlib.md5(tok.encode(), usedforsecurity=False).hexdigest()
             idx = int(h[:8], 16) % self.dim
             sign = 1.0 if int(h[8:9], 16) % 2 == 0 else -1.0
             vec[idx] += sign
@@ -134,7 +136,10 @@ class LocalVectorStore:
     def search(self, query: str, k: int = 5, session_id: Optional[str] = None) -> list[tuple[MemoryRecord, float]]:
         if not self._records:
             return []
-        assert self._matrix is not None  # guaranteed by the check above: _matrix is only None when _records is empty
+        if self._matrix is None:
+            # _matrix is only None when _records is empty (see _rebuild_matrix)
+            # -- reaching here with it unset would mean that invariant broke.
+            raise RuntimeError("LocalVectorStore._matrix is unset despite non-empty _records")
         q = np.array(self.embedder.embed(query), dtype=np.float32)
         sims = self._matrix @ q  # both already unit-normalized
         candidates = list(enumerate(sims))

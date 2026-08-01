@@ -27,5 +27,8 @@ jobs:
       - name: Type check (mypy)
         run: python -m mypy loom/ --ignore-missing-imports
 
+      - name: Security scan (bandit)
+        run: python -m bandit -r loom/ -ll
+
       - name: Test
         run: python -m pytest -q
