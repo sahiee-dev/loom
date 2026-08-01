@@ -6,8 +6,9 @@ from ..models import MemoryRecord
 class MemoryAgent:
     """Thin wrapper around a vector store: writes decisions/errors as they
     happen, and formats retrieved hits into a prompt-ready context block so
-    the planner/coder can reuse relevant history from *other* sessions --
-    this is what "cross-session contextual consistency" measures."""
+    the planner/coder can reuse relevant history from *other* sessions.
+    Whether that reuse actually helps is an empirical question, not a
+    guarantee -- see BENCHMARKS.md for a measured case where it didn't."""
 
     def __init__(self, store):
         self.store = store
