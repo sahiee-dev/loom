@@ -41,9 +41,12 @@ work benefits from what earlier sessions already learned.
 Every generated solution is actually executed in a resource-capped
 subprocess sandbox against hidden tests (`loom/sandbox.py`) -- pass/fail is
 never self-reported by the model. See [`BENCHMARKS.md`](BENCHMARKS.md) for
-the full methodology and results, and [`bench_results/`](bench_results) for
-the raw, hash-chained proof: every LLM call and every sandbox execution from
-the last benchmark run, plus a tamper-evident ledger you can independently
+the full methodology, real measured numbers, and an honest account of what
+worked and what didn't (memory reuse measurably helped in some cases and
+measurably hurt in one, traced back to a specific anchoring effect -- not
+smoothed over). [`bench_results/`](bench_results) has the raw,
+hash-chained proof: every LLM call and every sandbox execution from the
+last benchmark run, plus a tamper-evident ledger you can independently
 re-verify with:
 
 ```
@@ -75,7 +78,7 @@ on a GPU pod) or `LOOM_BACKEND=anthropic`. Per-role model overrides:
 ```bash
 loom run "<goal>"          # freeform goal, smoke-tested execution
 loom serve                 # FastAPI service on :8420
-loom bench --mode all      # run the benchmark suite, writes bench_results/
+loom bench --mode all      # run the benchmark suite, writes bench_results/ (or --out to choose)
 loom verify                # re-verify a result ledger's hash chain
 ```
 

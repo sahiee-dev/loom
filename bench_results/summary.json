@@ -1,0 +1,16 @@
+{
+  "baseline_first_pass_rate_pct": 93.8,
+  "baseline_n_tasks": 16,
+  "full_first_attempt_pass_rate_pct": 93.8,
+  "full_final_pass_rate_pct": 93.8,
+  "full_avg_attempts": 1.12,
+  "full_n_tasks": 16,
+  "memory_on_final_pass_rate_pct": 87.5,
+  "memory_off_final_pass_rate_pct": 100.0,
+  "memory_on_avg_attempts": 1.25,
+  "memory_off_avg_attempts": 1.0,
+  "memory_on_avg_duration_s": 13.45,
+  "memory_off_avg_duration_s": 3.26,
+  "memory_cycle_time_reduction_pct": -312.5,
+  "wall_clock_s": 271.9
+}

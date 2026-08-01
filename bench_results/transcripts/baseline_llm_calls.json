@@ -1,0 +1,114 @@
+[
+  {
+    "model": "qwen2.5-coder:32b",
+    "system": "You are the coding agent in a multi-agent software engineering system. Write a single self-contained Python solution for the given subtask.\n\nRules:\n- Standard library only, no third-party imports, no file or network I/O.\n- Define whatever functions/classes the subtask needs at module level so a separate test file can call them directly.\n- Return ONLY one ```python fenced code block, nothing else.\n",
+    "user": "Subtask: Write a function `validate_email(s: str) -> bool` that returns True only if s looks like a plausible email address: exactly one '@', a non-empty local part with no spaces, and a domain part containing at least one '.' with non-empty labels (no leading/trailing '.' or '@', no spaces).\n",
+    "response": "```python\ndef validate_email(s: str) -> bool:\n    if ' ' in s or s.count('@') != 1:\n        return False\n    \n    local, domain = s.split('@')\n    \n    if not local:\n        return False\n    \n    if '.' not in domain or domain.startswith('.') or domain.endswith('.'):\n        return False\n    \n    domain_parts = domain.split('.')\n    for part in domain_parts:\n        if not part or '@' in part:\n            return False\n    \n    return True\n```",
+    "duration_s": 70.152
+  },
+  {
+    "model": "qwen2.5-coder:32b",
+    "system": "You are the coding agent in a multi-agent software engineering system. Write a single self-contained Python solution for the given subtask.\n\nRules:\n- Standard library only, no third-party imports, no file or network I/O.\n- Define whatever functions/classes the subtask needs at module level so a separate test file can call them directly.\n- Return ONLY one ```python fenced code block, nothing else.\n",
+    "user": "Subtask: Write a function `extract_emails(text: str) -> list[str]` that scans free text and returns every substring that is a plausible email address (same definition as: exactly one '@', non-empty local part with no spaces, domain with at least one '.' and non-empty labels), in the order found, no duplicates removed.\n",
+    "response": "```python\nimport re\n\ndef extract_emails(text: str) -> list[str]:\n    # Regular expression pattern for matching email addresses\n    email_pattern = r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'\n    \n    # Find all matches in the input text\n    matches = re.findall(email_pattern, text)\n    \n    return matches\n```",
+    "duration_s": 1.911
+  },
+  {
+    "model": "qwen2.5-coder:32b",
+    "system": "You are the coding agent in a multi-agent software engineering system. Write a single self-contained Python solution for the given subtask.\n\nRules:\n- Standard library only, no third-party imports, no file or network I/O.\n- Define whatever functions/classes the subtask needs at module level so a separate test file can call them directly.\n- Return ONLY one ```python fenced code block, nothing else.\n",
+    "user": "Subtask: Write a function `is_palindrome(s: str) -> bool` that returns True if s is a palindrome when ignoring case and any character that is not a letter or digit.\n",
+    "response": "```python\ndef is_palindrome(s: str) -> bool:\n    filtered_chars = [char.lower() for char in s if char.isalnum()]\n    return filtered_chars == filtered_chars[::-1]\n```",
+    "duration_s": 1.425
+  },
+  {
+    "model": "qwen2.5-coder:32b",
+    "system": "You are the coding agent in a multi-agent software engineering system. Write a single self-contained Python solution for the given subtask.\n\nRules:\n- Standard library only, no third-party imports, no file or network I/O.\n- Define whatever functions/classes the subtask needs at module level so a separate test file can call them directly.\n- Return ONLY one ```python fenced code block, nothing else.\n",
+    "user": "Subtask: Write a function `longest_palindromic_substring(s: str) -> str` that returns the longest contiguous substring of s that is a palindrome (case-sensitive, exact characters, no ignoring punctuation). If there are multiple of the same maximal length, return the first one found scanning left to right.\n",
+    "response": "```python\ndef longest_palindromic_substring(s: str) -> str:\n    def expand_around_center(left: int, right: int) -> str:\n        while left >= 0 and right < len(s) and s[left] == s[right]:\n            left -= 1\n            right += 1\n        return s[left + 1:right]\n\n    longest = \"\"\n    for i in range(len(s)):\n        # Odd length palindromes\n        palindrome1 = expand_around_center(i, i)\n        # Even length palindromes\n        palindrome2 = expand_around_center(i, i + 1)\n\n        if len(palindrome1) > len(longest):\n            longest = palindrome1\n        if len(palindrome2) > len(longest):\n            longest = palindrome2\n\n    return longest\n```",
+    "duration_s": 3.525
+  },
+  {
+    "model": "qwen2.5-coder:32b",
+    "system": "You are the coding agent in a multi-agent software engineering system. Write a single self-contained Python solution for the given subtask.\n\nRules:\n- Standard library only, no third-party imports, no file or network I/O.\n- Define whatever functions/classes the subtask needs at module level so a separate test file can call them directly.\n- Return ONLY one ```python fenced code block, nothing else.\n",
+    "user": "Subtask: Write a function `is_balanced(s: str) -> bool` that returns True if every '(', '[', '{' in s is matched with the correct corresponding closing bracket in the correct order. Ignore all other characters.\n",
+    "response": "```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    matching_bracket = {')': '(', ']': '[', '}': '{'}\n    \n    for char in s:\n        if char in matching_bracket.values():\n            stack.append(char)\n        elif char in matching_bracket.keys():\n            if not stack or stack.pop() != matching_bracket[char]:\n                return False\n    \n    return not stack\n```",
+    "duration_s": 2.106
+  },
+  {
+    "model": "qwen2.5-coder:32b",
+    "system": "You are the coding agent in a multi-agent software engineering system. Write a single self-contained Python solution for the given subtask.\n\nRules:\n- Standard library only, no third-party imports, no file or network I/O.\n- Define whatever functions/classes the subtask needs at module level so a separate test file can call them directly.\n- Return ONLY one ```python fenced code block, nothing else.\n",
+    "user": "Subtask: Write a function `min_add_to_make_valid(s: str) -> int` where s contains only '(' and ')' characters. Return the minimum number of parentheses (of either kind) that must be added to make s valid (every open has a matching close, in order).\n",
+    "response": "```python\ndef min_add_to_make_valid(s: str) -> int:\n    balance = 0\n    additions = 0\n    for char in s:\n        if char == '(':\n            balance += 1\n        elif char == ')':\n            if balance > 0:\n                balance -= 1\n            else:\n                additions += 1\n    return additions + balance\n```",
+    "duration_s": 1.973
+  },
+  {
+    "model": "qwen2.5-coder:32b",
+    "system": "You are the coding agent in a multi-agent software engineering system. Write a single self-contained Python solution for the given subtask.\n\nRules:\n- Standard library only, no third-party imports, no file or network I/O.\n- Define whatever functions/classes the subtask needs at module level so a separate test file can call them directly.\n- Return ONLY one ```python fenced code block, nothing else.\n",
+    "user": "Subtask: Write a function `parse_csv_line(line: str) -> list[str]` that splits one line of CSV into fields on commas, EXCEPT commas inside double-quoted fields, which are treated as literal text. Quotes surrounding a field should be stripped from the output. Assume no escaped quotes within a field.\n",
+    "response": "```python\ndef parse_csv_line(line: str) -> list[str]:\n    result = []\n    in_quotes = False\n    current_field = []\n    \n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n        elif char == ',' and not in_quotes:\n            result.append(''.join(current_field))\n            current_field = []\n        else:\n            current_field.append(char)\n    \n    # Add the last field\n    result.append(''.join(current_field))\n    \n    # Strip quotes from each field\n    return [field.strip('\"') for field in result]\n```",
+    "duration_s": 2.592
+  },
+  {
+    "model": "qwen2.5-coder:32b",
+    "system": "You are the coding agent in a multi-agent software engineering system. Write a single self-contained Python solution for the given subtask.\n\nRules:\n- Standard library only, no third-party imports, no file or network I/O.\n- Define whatever functions/classes the subtask needs at module level so a separate test file can call them directly.\n- Return ONLY one ```python fenced code block, nothing else.\n",
+    "user": "Subtask: Write a function `csv_to_dicts(lines: list[str], header: list[str]) -> list[dict]` that parses each line in `lines` as one CSV row (commas separate fields, double-quoted fields may contain literal commas, quotes stripped) and returns a list of dicts mapping each `header` column name to the corresponding field value for that row.\n",
+    "response": "```python\ndef csv_to_dicts(lines: list[str], header: list[str]) -> list[dict]:\n    def parse_field(field: str) -> str:\n        if field.startswith('\"') and field.endswith('\"'):\n            return field[1:-1].replace('\"\"', '\"')\n        return field\n\n    result = []\n    for line in lines:\n        fields = []\n        buffer = \"\"\n        inside_quotes = False\n        for char in line:\n            if char == '\"' and not (inside_quotes and line[line.index(char) + 1] == '\"'):\n                inside_quotes = not inside_quotes\n            elif char == ',' and not inside_quotes:\n                fields.append(parse_field(buffer))\n                buffer = \"\"\n            else:\n                buffer += char\n        fields.append(parse_field(buffer))  # Add the last field\n\n        row_dict = {header[i]: fields[i] for i in range(len(header))}\n        result.append(row_dict)\n\n    return result\n```",
+    "duration_s": 3.662
+  },
+  {
+    "model": "qwen2.5-coder:32b",
+    "system": "You are the coding agent in a multi-agent software engineering system. Write a single self-contained Python solution for the given subtask.\n\nRules:\n- Standard library only, no third-party imports, no file or network I/O.\n- Define whatever functions/classes the subtask needs at module level so a separate test file can call them directly.\n- Return ONLY one ```python fenced code block, nothing else.\n",
+    "user": "Subtask: Write a function `parse_iso_date(s: str) -> tuple[int, int, int]` that parses a 'YYYY-MM-DD' string and returns (year, month, day) as integers. Raise ValueError for malformed input.\n",
+    "response": "```python\ndef parse_iso_date(s: str) -> tuple[int, int, int]:\n    try:\n        year, month, day = s.split('-')\n        year, month, day = int(year), int(month), int(day)\n        if len(year) != 4 or not (1 <= month <= 12) or not (1 <= day <= 31):\n            raise ValueError\n    except (ValueError, TypeError):\n        raise ValueError(\"Malformed date string\")\n    return year, month, day\n```",
+    "duration_s": 2.374
+  },
+  {
+    "model": "qwen2.5-coder:32b",
+    "system": "You are the coding agent in a multi-agent software engineering system. Write a single self-contained Python solution for the given subtask.\n\nRules:\n- Standard library only, no third-party imports, no file or network I/O.\n- Define whatever functions/classes the subtask needs at module level so a separate test file can call them directly.\n- Return ONLY one ```python fenced code block, nothing else.\n",
+    "user": "Subtask: Write a function `days_between(d1: str, d2: str) -> int` where d1 and d2 are 'YYYY-MM-DD' strings. Return the absolute number of calendar days between them (using the standard library's date handling, e.g. the datetime module, is fine).\n",
+    "response": "```python\nfrom datetime import datetime\n\ndef days_between(d1: str, d2: str) -> int:\n    date_format = '%Y-%m-%d'\n    date1 = datetime.strptime(d1, date_format)\n    date2 = datetime.strptime(d2, date_format)\n    delta = abs((date2 - date1).days)\n    return delta\n```",
+    "duration_s": 1.892
+  },
+  {
+    "model": "qwen2.5-coder:32b",
+    "system": "You are the coding agent in a multi-agent software engineering system. Write a single self-contained Python solution for the given subtask.\n\nRules:\n- Standard library only, no third-party imports, no file or network I/O.\n- Define whatever functions/classes the subtask needs at module level so a separate test file can call them directly.\n- Return ONLY one ```python fenced code block, nothing else.\n",
+    "user": "Subtask: Write a function `caesar_encrypt(s: str, shift: int) -> str` implementing a Caesar cipher: shift each letter by `shift` positions in the alphabet (wrapping around), preserving case, and leaving non-letter characters unchanged.\n",
+    "response": "```python\ndef caesar_encrypt(s: str, shift: int) -> str:\n    def shift_char(c: str, shift: int) -> str:\n        if 'a' <= c <= 'z':\n            return chr((ord(c) - ord('a') + shift) % 26 + ord('a'))\n        elif 'A' <= c <= 'Z':\n            return chr((ord(c) - ord('A') + shift) % 26 + ord('A'))\n        else:\n            return c\n    \n    return ''.join(shift_char(c, shift) for c in s)\n```",
+    "duration_s": 2.536
+  },
+  {
+    "model": "qwen2.5-coder:32b",
+    "system": "You are the coding agent in a multi-agent software engineering system. Write a single self-contained Python solution for the given subtask.\n\nRules:\n- Standard library only, no third-party imports, no file or network I/O.\n- Define whatever functions/classes the subtask needs at module level so a separate test file can call them directly.\n- Return ONLY one ```python fenced code block, nothing else.\n",
+    "user": "Subtask: Write a function `caesar_crack(ciphertext: str, common_word: str) -> int` that brute-forces all 26 Caesar shifts (decrypting ciphertext the same way `caesar_encrypt` encrypts, just in reverse) and returns the shift value (0-25) that was originally used to encrypt, identified because decrypting with that shift makes `common_word` (case-insensitive) appear in the decrypted text. Assume exactly one shift works.\n",
+    "response": "```python\ndef caesar_crack(ciphertext: str, common_word: str) -> int:\n    def shift_text(text: str, shift: int) -> str:\n        return ''.join(\n            chr((ord(char) - ord('a') - shift) % 26 + ord('a')) if char.islower() else\n            chr((ord(char) - ord('A') - shift) % 26 + ord('A')) if char.isupper() else\n            char\n            for char in text\n        )\n    \n    common_word_lower = common_word.lower()\n    for shift in range(26):\n        decrypted_text = shift_text(ciphertext, shift)\n        if common_word_lower in decrypted_text.lower():\n            return shift\n```",
+    "duration_s": 3.173
+  },
+  {
+    "model": "qwen2.5-coder:32b",
+    "system": "You are the coding agent in a multi-agent software engineering system. Write a single self-contained Python solution for the given subtask.\n\nRules:\n- Standard library only, no third-party imports, no file or network I/O.\n- Define whatever functions/classes the subtask needs at module level so a separate test file can call them directly.\n- Return ONLY one ```python fenced code block, nothing else.\n",
+    "user": "Subtask: Write a function `word_frequency(text: str) -> dict[str, int]` that lowercases text, splits it into words on any run of non-alphabetic characters, and returns a dict mapping each nonempty word to its occurrence count.\n",
+    "response": "```python\nimport re\n\ndef word_frequency(text: str) -> dict[str, int]:\n    # Convert text to lowercase\n    text = text.lower()\n    # Split text into words using regex to match any run of non-alphabetic characters\n    words = re.split(r'[^a-z]+', text)\n    # Filter out empty strings and count occurrences of each word\n    frequency = {}\n    for word in words:\n        if word:\n            if word in frequency:\n                frequency[word] += 1\n            else:\n                frequency[word] = 1\n    return frequency\n```",
+    "duration_s": 2.842
+  },
+  {
+    "model": "qwen2.5-coder:32b",
+    "system": "You are the coding agent in a multi-agent software engineering system. Write a single self-contained Python solution for the given subtask.\n\nRules:\n- Standard library only, no third-party imports, no file or network I/O.\n- Define whatever functions/classes the subtask needs at module level so a separate test file can call them directly.\n- Return ONLY one ```python fenced code block, nothing else.\n",
+    "user": "Subtask: Write a function `top_k_words(text: str, k: int) -> list[str]` that computes word frequency the same way (lowercase, split on non-alphabetic runs) and returns the `k` most frequent words, most frequent first; ties broken alphabetically.\n",
+    "response": "```python\nimport re\nfrom collections import Counter\n\ndef top_k_words(text: str, k: int) -> list[str]:\n    # Convert text to lowercase\n    text = text.lower()\n    # Split text into words using non-alphabetic runs as delimiters\n    words = re.findall(r'[a-z]+', text)\n    # Count the frequency of each word\n    word_counts = Counter(words)\n    # Get the k most common words, breaking ties alphabetically\n    top_k = sorted(word_counts.items(), key=lambda item: (-item[1], item[0]))[:k]\n    # Extract just the words from the (word, count) pairs\n    return [word for word, count in top_k]\n```",
+    "duration_s": 2.947
+  },
+  {
+    "model": "qwen2.5-coder:32b",
+    "system": "You are the coding agent in a multi-agent software engineering system. Write a single self-contained Python solution for the given subtask.\n\nRules:\n- Standard library only, no third-party imports, no file or network I/O.\n- Define whatever functions/classes the subtask needs at module level so a separate test file can call them directly.\n- Return ONLY one ```python fenced code block, nothing else.\n",
+    "user": "Subtask: Write a function `transpose(matrix: list[list[float]]) -> list[list[float]]` that returns the transpose of a rectangular 2D list.\n",
+    "response": "```python\ndef transpose(matrix: list[list[float]]) -> list[list[float]]:\n    if not matrix or not matrix[0]:\n        return []\n    \n    transposed = [[matrix[j][i] for j in range(len(matrix))] for i in range(len(matrix[0]))]\n    return transposed\n```",
+    "duration_s": 1.67
+  },
+  {
+    "model": "qwen2.5-coder:32b",
+    "system": "You are the coding agent in a multi-agent software engineering system. Write a single self-contained Python solution for the given subtask.\n\nRules:\n- Standard library only, no third-party imports, no file or network I/O.\n- Define whatever functions/classes the subtask needs at module level so a separate test file can call them directly.\n- Return ONLY one ```python fenced code block, nothing else.\n",
+    "user": "Subtask: Write a function `matrix_multiply(a: list[list[float]], b: list[list[float]]) -> list[list[float]]` that returns the standard matrix product of a (m x n) and b (n x p), an (m x p) result. You may find it useful to transpose b first to make the row-by-row dot products straightforward.\n",
+    "response": "```python\ndef matrix_multiply(a: list[list[float]], b: list[list[float]]) -> list[list[float]]:\n    def transpose(matrix: list[list[float]]) -> list[list[float]]:\n        return [[matrix[j][i] for j in range(len(matrix))] for i in range(len(matrix[0]))]\n\n    transposed_b = transpose(b)\n    result = [\n        [sum(a_row[i] * b_col[i] for i in range(len(a_row))) for b_col in transposed_b]\n        for a_row in a\n    ]\n    return result\n```",
+    "duration_s": 2.497
+  }
+]
