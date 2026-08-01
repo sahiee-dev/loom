@@ -41,6 +41,8 @@ class PlannerAgent:
 
         for i, item in enumerate(items):
             deps = item.get("depends_on", []) or []
-            subtasks[i].depends_on = [id_by_index[str(d)] for d in deps if str(d) in id_by_index]
+            # Drop self-references (a model occasionally lists a subtask as
+            # depending on itself) -- otherwise it can never become ready.
+            subtasks[i].depends_on = [id_by_index[str(d)] for d in deps if str(d) in id_by_index and str(d) != str(i)]
 
         return Plan(goal=goal, subtasks=subtasks)

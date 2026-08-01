@@ -101,6 +101,19 @@ class Loom:
         while not plan.is_complete():
             ready = plan.ready_tasks()
             if not ready:
+                # Nothing runnable but the plan isn't done: an unresolvable
+                # dependency (planner hallucinated an edge, or a cycle).
+                # Abandon what's stuck instead of returning a plan silently
+                # frozen at PENDING with no explanation.
+                stuck = [t for t in plan.subtasks if t.status == TaskStatus.PENDING]
+                for t in stuck:
+                    t.status = TaskStatus.ABANDONED
+                if stuck:
+                    self.memory.record_error(
+                        plan.session_id,
+                        f"abandoned {len(stuck)} subtask(s) with unresolvable dependencies: "
+                        + "; ".join(t.description for t in stuck),
+                    )
                 break
             for subtask in ready:
                 subtask.status = TaskStatus.IN_PROGRESS

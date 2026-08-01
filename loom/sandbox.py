@@ -34,8 +34,21 @@ _results = {{"passed": 0, "total": 0, "failures": []}}
 
 {test_code}
 
+def _locals_at_failure(tb):
+    while tb.tb_next is not None:
+        tb = tb.tb_next
+    out = {{}}
+    for k, v in tb.tb_frame.f_locals.items():
+        if k.startswith("__"):
+            continue
+        try:
+            r = repr(v)
+        except Exception:
+            r = "<unrepr-able>"
+        out[k] = r if len(r) <= 200 else r[:200] + "...(truncated)"
+    return out
+
 if __name__ == "__main__":
-    import inspect
     test_fns = [obj for name, obj in list(globals().items())
                 if name.startswith("test_") and callable(obj)]
     _results["total"] = len(test_fns)
@@ -43,8 +56,11 @@ if __name__ == "__main__":
         try:
             fn()
             _results["passed"] += 1
-        except Exception:
-            _results["failures"].append(f"{{fn.__name__}}: {{traceback.format_exc(limit=2)}}")
+        except Exception as e:
+            tb_text = traceback.format_exc(limit=2)
+            local_vars = _locals_at_failure(e.__traceback__)
+            detail = f"{{fn.__name__}}: {{tb_text}}variables at point of failure: {{local_vars}}"
+            _results["failures"].append(detail)
     print("__LOOM_RESULT__" + json.dumps(_results))
 '''
 

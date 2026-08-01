@@ -38,6 +38,13 @@ _ANTHROPIC_DEFAULTS = {
 }
 
 
+class LLMError(RuntimeError):
+    """Raised when a backend call fails, with enough context (backend, host,
+    model) to debug it without re-reading the stack trace -- useful the
+    moment a model server is remote (a RunPod endpoint, a shared Ollama
+    host) and "connection refused" alone doesn't say which one."""
+
+
 class LLMClient(ABC):
     """A single chat-completion call. Kept deliberately narrow so any
     backend (local or hosted) can implement it in a few lines."""
@@ -56,20 +63,25 @@ class OllamaClient(LLMClient):
         self.timeout = timeout
 
     def complete(self, system: str, user: str, temperature: float = 0.2, max_tokens: int = 1536) -> str:
-        resp = httpx.post(
-            f"{self.host}/api/chat",
-            json={
-                "model": self.model,
-                "messages": [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user},
-                ],
-                "stream": False,
-                "options": {"temperature": temperature, "num_predict": max_tokens},
-            },
-            timeout=self.timeout,
-        )
-        resp.raise_for_status()
+        try:
+            resp = httpx.post(
+                f"{self.host}/api/chat",
+                json={
+                    "model": self.model,
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": user},
+                    ],
+                    "stream": False,
+                    "options": {"temperature": temperature, "num_predict": max_tokens},
+                },
+                timeout=self.timeout,
+            )
+            resp.raise_for_status()
+        except httpx.HTTPStatusError as e:
+            raise LLMError(f"ollama @ {self.host} rejected model '{self.model}': {e.response.status_code} {e.response.text[:300]}") from e
+        except httpx.HTTPError as e:
+            raise LLMError(f"ollama @ {self.host} unreachable for model '{self.model}': {e}") from e
         return resp.json()["message"]["content"]
 
 
@@ -87,21 +99,26 @@ class OpenAICompatibleClient(LLMClient):
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
-        resp = httpx.post(
-            f"{self.base_url}/chat/completions",
-            headers=headers,
-            json={
-                "model": self.model,
-                "messages": [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user},
-                ],
-                "temperature": temperature,
-                "max_tokens": max_tokens,
-            },
-            timeout=self.timeout,
-        )
-        resp.raise_for_status()
+        try:
+            resp = httpx.post(
+                f"{self.base_url}/chat/completions",
+                headers=headers,
+                json={
+                    "model": self.model,
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": user},
+                    ],
+                    "temperature": temperature,
+                    "max_tokens": max_tokens,
+                },
+                timeout=self.timeout,
+            )
+            resp.raise_for_status()
+        except httpx.HTTPStatusError as e:
+            raise LLMError(f"{self.base_url} rejected model '{self.model}': {e.response.status_code} {e.response.text[:300]}") from e
+        except httpx.HTTPError as e:
+            raise LLMError(f"{self.base_url} unreachable for model '{self.model}': {e}") from e
         return resp.json()["choices"][0]["message"]["content"]
 
 

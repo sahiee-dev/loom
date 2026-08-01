@@ -13,10 +13,15 @@ console = Console()
 @app.command()
 def run(goal: str):
     """Run a single goal end to end (freeform, smoke-tested execution)."""
+    from .llm import LLMError
     from .orchestrator import Loom
 
-    loom = Loom()
-    result = loom.run(goal)
+    try:
+        loom = Loom()
+        result = loom.run(goal)
+    except LLMError as e:
+        console.print(f"[red]error: {e}[/red]")
+        raise typer.Exit(1)
     console.print_json(json.dumps(result, default=str))
 
 
@@ -37,8 +42,13 @@ def bench(
     """Run the benchmark suite and write a hash-chained, independently
     reproducible result ledger to OUT."""
     from .bench.runner import run_benchmark
+    from .llm import LLMError
 
-    summary = run_benchmark(mode=mode, out_dir=out, limit=limit or None)
+    try:
+        summary = run_benchmark(mode=mode, out_dir=out, limit=limit or None)
+    except LLMError as e:
+        console.print(f"[red]error: {e}[/red]")
+        raise typer.Exit(1)
     table = Table(title=f"loom bench ({mode})")
     table.add_column("metric")
     table.add_column("value")

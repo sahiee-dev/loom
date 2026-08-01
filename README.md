@@ -36,6 +36,21 @@ work benefits from what earlier sessions already learned.
   writes to -- so a task solved in one session can inform a *different*,
   later session working on something related.
 
+## Failure handling
+
+- A plan with an unresolvable dependency (the planner hallucinates an edge,
+  or two subtasks depend on each other) doesn't hang -- `Loom.run()`
+  detects the stuck state, marks those subtasks `abandoned` with a recorded
+  reason, and returns instead of looping forever.
+- Sandbox failures capture local variable values at the point of the
+  assertion that failed, not just the exception name -- the reviewer gets
+  something concrete to diagnose (`x = 5, y = 10` instead of bare
+  `AssertionError`).
+- A backend that's unreachable or rejects a model name raises `LLMError`
+  with the backend, host, and model name in the message, and the CLI/API
+  surface that as a clean error (`loom run` exits 1 with a message; the
+  FastAPI service returns 502) instead of a raw stack trace.
+
 ## Why "first-pass execution rate" is a measured number here
 
 Every generated solution is actually executed in a resource-capped
