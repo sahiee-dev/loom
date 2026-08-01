@@ -1,7 +1,7 @@
 from loom.agents import CoderAgent, MemoryAgent, ReviewerAgent
 from loom.memory import HashingEmbedder, LocalVectorStore
 from loom.models import SubTask
-from loom.orchestrator import MAX_ATTEMPTS, build_subtask_graph
+from loom.orchestrator import MAX_ATTEMPTS, _smoke_test_code, build_subtask_graph
 
 from .fakes import FakeLLMClient
 
@@ -49,6 +49,18 @@ def test_gives_up_after_max_attempts():
 
     assert not final["verdict"].approved
     assert final["attempts"] == MAX_ATTEMPTS
+
+
+def test_smoke_test_code_passes_for_valid_module():
+    """Freeform CLI mode (loom run, no hidden tests) grades on whether the
+    module compiles and its top-level code runs without error."""
+    result = _smoke_test_code("t1", "def add(a, b):\n    return a + b\n")
+    assert result.success
+
+
+def test_smoke_test_code_fails_for_syntax_error():
+    result = _smoke_test_code("t1", "def add(a, b:\n    return a + b\n")
+    assert not result.success
 
 
 def test_record_solution_stores_actual_code_not_just_confirmation(tmp_path):

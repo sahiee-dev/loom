@@ -41,3 +41,41 @@ def test_reopening_ledger_continues_chain(tmp_path):
     lines = path.read_text().splitlines()
     assert len(lines) == 2
     assert json.loads(lines[1])["seq"] == 1
+
+
+def test_verify_missing_file_reports_clearly():
+    ok, msg = ResultLedger.verify("/nonexistent/path/ledger.jsonl")
+    assert not ok
+    assert "does not exist" in msg
+
+
+def test_verify_tolerates_blank_lines(tmp_path):
+    path = tmp_path / "ledger.jsonl"
+    ledger = ResultLedger(path)
+    ledger.append({"event": "a"})
+    ledger.append({"event": "b"})
+
+    with path.open("a") as f:
+        f.write("\n\n")  # trailing blank lines shouldn't break verification
+
+    ok, msg = ResultLedger.verify(path)
+    assert ok, msg
+
+
+def test_deleted_line_breaks_the_chain(tmp_path):
+    """Deleting a past entry outright (not just editing its content) must
+    also be caught -- this exercises the prev_hash-mismatch branch, distinct
+    from the hash-mismatch branch that content tampering hits."""
+    path = tmp_path / "ledger.jsonl"
+    ledger = ResultLedger(path)
+    ledger.append({"event": "a"})
+    ledger.append({"event": "b"})
+    ledger.append({"event": "c"})
+
+    lines = path.read_text().splitlines()
+    del lines[1]  # remove the middle entry entirely
+    path.write_text("\n".join(lines) + "\n")
+
+    ok, msg = ResultLedger.verify(path)
+    assert not ok
+    assert "prev_hash mismatch" in msg
