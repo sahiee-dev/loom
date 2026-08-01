@@ -9,7 +9,7 @@ while tracking progress in memory.
 from __future__ import annotations
 
 import time
-from typing import Optional, TypedDict
+from typing import Optional, TypedDict, cast
 
 from langgraph.graph import END, StateGraph
 
@@ -40,29 +40,38 @@ def _smoke_test_code(subtask_id: str, code: str) -> ExecutionResult:
 def build_subtask_graph(coder: CoderAgent, reviewer: ReviewerAgent):
     def node_code(state: SubtaskState) -> SubtaskState:
         subtask = state["subtask"]
-        if state.get("code") is None:
+        previous_code = state.get("code")
+        if previous_code is None:
             code = coder.write_code(subtask, state.get("memory_context", ""))
         else:
-            fix = (state["verdict"].suggested_fix if state.get("verdict") else None) or "; ".join(
-                state["verdict"].reasons if state.get("verdict") else []
-            )
-            code = coder.revise(subtask, state["code"], fix)
+            verdict = state.get("verdict")
+            fix = (verdict.suggested_fix if verdict else None) or "; ".join(verdict.reasons if verdict else [])
+            code = coder.revise(subtask, previous_code, fix)
         return {"code": code}
 
     def node_execute(state: SubtaskState) -> SubtaskState:
-        subtask, code = state["subtask"], state["code"]
-        if state.get("test_code"):
-            result = run_in_sandbox(subtask.id, code.code, state["test_code"])
+        subtask = state["subtask"]
+        # code is always set by node_code before this node runs -- the
+        # graph only ever reaches "execute" via the "code" -> "execute" edge.
+        code = cast(CodeArtifact, state["code"])
+        test_code = state.get("test_code")
+        if test_code:
+            result = run_in_sandbox(subtask.id, code.code, test_code)
         else:
             result = _smoke_test_code(subtask.id, code.code)
         return {"result": result}
 
     def node_review(state: SubtaskState) -> SubtaskState:
-        verdict = reviewer.review(state["subtask"], state["code"], state["result"])
+        code = cast(CodeArtifact, state["code"])
+        result = cast(ExecutionResult, state["result"])
+        verdict = reviewer.review(state["subtask"], code, result)
         return {"verdict": verdict, "attempts": state.get("attempts", 0) + 1}
 
     def route_after_review(state: SubtaskState) -> str:
-        if state["verdict"].approved or state["attempts"] >= MAX_ATTEMPTS:
+        # verdict is always set by node_review before this router runs --
+        # it's the only edge that reaches route_after_review.
+        verdict = cast(ReviewVerdict, state["verdict"])
+        if verdict.approved or state["attempts"] >= MAX_ATTEMPTS:
             return END
         return "code"
 

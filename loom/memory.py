@@ -134,6 +134,7 @@ class LocalVectorStore:
     def search(self, query: str, k: int = 5, session_id: Optional[str] = None) -> list[tuple[MemoryRecord, float]]:
         if not self._records:
             return []
+        assert self._matrix is not None  # guaranteed by the check above: _matrix is only None when _records is empty
         q = np.array(self.embedder.embed(query), dtype=np.float32)
         sims = self._matrix @ q  # both already unit-normalized
         candidates = list(enumerate(sims))

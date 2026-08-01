@@ -36,6 +36,8 @@ class ReviewerAgent:
         raw = self.client.complete(_SYSTEM, user, temperature=0.1)
         try:
             parsed = extract_json(raw)
+            if not isinstance(parsed, dict):
+                raise ValueError(f"expected a JSON object, got {type(parsed).__name__}")
             return ReviewVerdict(
                 subtask_id=subtask.id,
                 approved=False,

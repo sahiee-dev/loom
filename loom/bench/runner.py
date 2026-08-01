@@ -30,6 +30,7 @@ import json
 import platform
 import time
 from pathlib import Path
+from typing import Any
 
 from ..agents import CoderAgent, MemoryAgent, ReviewerAgent
 from ..llm import LoggingLLMClient, get_client
@@ -111,7 +112,7 @@ def run_benchmark(mode: str = "all", out_dir: str = "bench_results", limit: int 
     tasks = TASKS[:limit] if limit else TASKS
     b_tasks = [t for t in tasks if t.variant == "B"]
 
-    run_meta = {
+    run_meta: dict[str, Any] = {
         "backend": get_client("coder").model,
         "python": platform.python_version(),
         "started_at": time.time(),

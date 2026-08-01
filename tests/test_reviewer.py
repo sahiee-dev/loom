@@ -34,3 +34,12 @@ def test_malformed_llm_response_falls_back_to_sandbox_reasons():
     assert not verdict.approved
     assert "0/1" in verdict.reasons[0]
     assert verdict.suggested_fix is not None
+
+
+def test_json_array_response_also_falls_back():
+    """extract_json can return a list as well as a dict -- a list has no
+    .get() method, so this must hit the same fallback path as malformed
+    JSON rather than crashing with an unhandled AttributeError."""
+    verdict = ReviewerAgent(FakeLLMClient(["```json\n[1, 2, 3]\n```"])).review(SUBTASK, CODE, _failing_result())
+    assert not verdict.approved
+    assert "0/1" in verdict.reasons[0]
