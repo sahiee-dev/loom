@@ -1,5 +1,7 @@
 # loom
 
+[![ci](https://github.com/sahiee-dev/loom/actions/workflows/ci.yml/badge.svg)](https://github.com/sahiee-dev/loom/actions/workflows/ci.yml)
+
 Autonomous multi-agent research and execution platform. Loom breaks a goal
 into subtasks, routes each one through specialized agents (planner, coder,
 reviewer), and shares long-term vector memory across sessions so related
